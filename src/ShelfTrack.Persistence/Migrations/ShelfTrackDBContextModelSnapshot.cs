@@ -99,7 +99,7 @@ namespace ShelfTrack.Persistence.Migrations
                     b.Property<int>("CurrentPage")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTime?>("StartDate")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Status")
