@@ -33,4 +33,15 @@ public class ReadingProgress
             Status = ReadingStatus.InProgress;
         }
     }
+    
+    public void MarkAsCompleted(int? pageCount)
+    {
+        if (pageCount != null)
+        {
+            CurrentPage = pageCount.Value;
+        }
+
+        StartDate ??= DateTime.Now;
+        Status = ReadingStatus.Completed;
+    }
 }
