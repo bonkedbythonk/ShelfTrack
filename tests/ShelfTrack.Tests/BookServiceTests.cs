@@ -81,4 +81,32 @@ public class BookServiceTests
         Assert.False(result);
         Assert.Equal(0, bookRepository.Books[0].ReadingProgress.First().CurrentPage);
     }
+    
+    [Fact]
+    public async Task DeleteAsync_OwnBook_RemovesBook()
+    {
+        var bookRepository = new FakeBookRepository();
+        var bookService = new BookService(bookRepository);
+        await bookService.AddAsync(1, "Testboek", "Test Auteur", 300, null, null);
+        var bookId = bookRepository.Books[0].Id;
+
+        var result = await bookService.DeleteAsync(1, bookId);
+
+        Assert.True(result);
+        Assert.Empty(bookRepository.Books);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_OtherReadersBook_ReturnsFalse()
+    {
+        var bookRepository = new FakeBookRepository();
+        var bookService = new BookService(bookRepository);
+        await bookService.AddAsync(1, "Testboek", "Test Auteur", 300, null, null);
+        var bookId = bookRepository.Books[0].Id;
+        
+        var result = await bookService.DeleteAsync(2, bookId);
+
+        Assert.False(result);
+        Assert.Single(bookRepository.Books);
+    }
 }

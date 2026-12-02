@@ -15,6 +15,7 @@ public class BookRepository(ShelfTrackDbContext context) : IBookRepository
     public async Task<List<Book>> GetByReaderAsync(int readerId)
     {
         return await context.Books
+            .Include(b => b.ReadingProgress)
             .Where(b => b.ReaderId == readerId)
             .OrderBy(b => b.Title)
             .ToListAsync();
@@ -29,6 +30,12 @@ public class BookRepository(ShelfTrackDbContext context) : IBookRepository
     
     public async Task UpdateAsync(Book book)
     {
+        await context.SaveChangesAsync();
+    }
+    
+    public async Task DeleteAsync(Book book)
+    {
+        context.Books.Remove(book);
         await context.SaveChangesAsync();
     }
 }

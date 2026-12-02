@@ -61,4 +61,16 @@ public class BookService(IBookRepository bookRepository)
         await bookRepository.UpdateAsync(book);
         return true;
     }
+    
+    public async Task<bool> DeleteAsync(int readerId, int bookId)
+    {
+        var book = await bookRepository.GetByIdAsync(readerId, bookId);
+        if (book == null)
+        {
+            return false;
+        }
+
+        await bookRepository.DeleteAsync(book);
+        return true;
+    }
 }

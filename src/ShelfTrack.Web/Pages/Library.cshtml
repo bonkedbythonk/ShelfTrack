@@ -1,32 +1,71 @@
 @page
 @model LibraryModel
+@using ShelfTrack.Domain
 @{
     ViewData["Title"] = "Bibliotheek";
+    var shelves = new[]
+    {
+        (Status: ReadingStatus.NotStarted, Name: "Te lezen"),
+        (Status: ReadingStatus.InProgress, Name: "Aan het lezen"),
+        (Status: ReadingStatus.Completed, Name: "Uitgelezen")
+    };
 }
 
 <h1>Bibliotheek</h1>
 
 <a asp-page="/AddBook" class="btn btn-primary mb-3">Boek toevoegen</a>
 
-@if (Model.Books.Count == 0)
+@if (Model.Message != null)
 {
-    <p>Je hebt nog geen boeken. Voeg je eerste boek toe.</p>
+    <div class="alert alert-danger">@Model.Message</div>
 }
-else
+
+@foreach (var shelf in shelves)
 {
-    <table class="table">
-        <thead>
-        <tr><th>Titel</th><th>Auteur</th><th>Pagina's</th></tr>
-        </thead>
-        <tbody>
-        @foreach (var book in Model.Books)
-        {
-            <tr>
-                <td>@book.Title</td>
-                <td>@book.Author</td>
-                <td>@book.PageCount</td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    var books = Model.Books.Where(b => (Model.ProgressOf(b)?.Status ?? ReadingStatus.NotStarted) == shelf.Status).ToList();
+
+    <h2 class="h4 mt-4">@shelf.Name (@books.Count)</h2>
+
+    @if (books.Count == 0)
+    {
+        <p class="text-muted">Geen boeken op deze plank.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Titel</th><th>Auteur</th><th>Voortgang</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var book in books)
+                {
+                    var progress = Model.ProgressOf(book);
+                    <tr>
+                        <td>@book.Title</td>
+                        <td>@book.Author</td>
+                        <td>pagina @(progress?.CurrentPage ?? 0)@(book.PageCount != null ? $" van {book.PageCount}" : "")</td>
+                        <td>
+                            @if (shelf.Status != ReadingStatus.Completed)
+                            {
+                                <form method="post" asp-page-handler="UpdatePage" class="d-inline">
+                                    <input type="hidden" name="bookId" value="@book.Id" />
+                                    <input type="number" name="page" min="0" class="form-control form-control-sm" style="width:6rem" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Opslaan</button>
+                                </form>
+                                <form method="post" asp-page-handler="Complete" class="d-inline">
+                                    <input type="hidden" name="bookId" value="@book.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Uitgelezen</button>
+                                </form>
+                            }
+                            <form method="post" asp-page-handler="Delete" class="d-inline"
+                                  onsubmit="return confirm('Weet je zeker dat je dit boek wilt verwijderen?');">
+                                <input type="hidden" name="bookId" value="@book.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Verwijderen</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 }

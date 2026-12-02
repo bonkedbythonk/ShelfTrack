@@ -27,4 +27,10 @@ public class FakeBookRepository : IBookRepository
     {
         return Task.CompletedTask;
     }
+
+    public Task DeleteAsync(Book book)
+    {
+        Books.Remove(book);
+        return Task.CompletedTask;
+    }
 }
