@@ -21,7 +21,8 @@ public class BookService(IBookRepository bookRepository)
             CoverImageUrl = coverImageUrl,
             Description = description
         };
-
+        
+        book.ReadingProgress.Add(new ReadingProgress());
         await bookRepository.AddAsync(book);
         return true;
     }

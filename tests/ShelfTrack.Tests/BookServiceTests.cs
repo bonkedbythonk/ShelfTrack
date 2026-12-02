@@ -1,4 +1,5 @@
 using ShelfTrack.Application.Services;
+using ShelfTrack.Domain;
 using ShelfTrack.Tests.Fakes;
 using Xunit;
 
@@ -21,6 +22,8 @@ public class BookServiceTests
         Assert.Single(bookRepository.Books);
         Assert.Equal("Testboek", bookRepository.Books[0].Title);
         Assert.Equal(1, bookRepository.Books[0].ReaderId);
+        Assert.Single(bookRepository.Books[0].ReadingProgress);
+        Assert.Equal(ReadingStatus.NotStarted, bookRepository.Books[0].ReadingProgress.First().Status);
     }
     
     [Fact]
