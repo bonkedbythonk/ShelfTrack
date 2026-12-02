@@ -31,4 +31,34 @@ public class BookService(IBookRepository bookRepository)
     {
         return await bookRepository.GetByReaderAsync(readerId);
     }
+    
+    public async Task<bool> UpdatePageAsync(int readerId, int bookId, int page)
+    {
+        var book = await bookRepository.GetByIdAsync(readerId, bookId);
+        if (book == null)
+        {
+            return false;
+        }
+
+        var progress = book.ReadingProgress.OrderByDescending(p => p.Id).First();
+        progress.UpdatePage(page, book.PageCount);
+
+        await bookRepository.UpdateAsync(book);
+        return true;
+    }
+
+    public async Task<bool> MarkAsCompletedAsync(int readerId, int bookId)
+    {
+        var book = await bookRepository.GetByIdAsync(readerId, bookId);
+        if (book == null)
+        {
+            return false;
+        }
+
+        var progress = book.ReadingProgress.OrderByDescending(p => p.Id).First();
+        progress.MarkAsCompleted(book.PageCount);
+
+        await bookRepository.UpdateAsync(book);
+        return true;
+    }
 }

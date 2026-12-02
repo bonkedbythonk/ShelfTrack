@@ -19,4 +19,16 @@ public class BookRepository(ShelfTrackDbContext context) : IBookRepository
             .OrderBy(b => b.Title)
             .ToListAsync();
     }
+    
+    public async Task<Book?> GetByIdAsync(int readerId, int bookId)
+    {
+        return await context.Books
+            .Include(b => b.ReadingProgress)
+            .FirstOrDefaultAsync(b => b.Id == bookId && b.ReaderId == readerId);
+    }
+    
+    public async Task UpdateAsync(Book book)
+    {
+        await context.SaveChangesAsync();
+    }
 }

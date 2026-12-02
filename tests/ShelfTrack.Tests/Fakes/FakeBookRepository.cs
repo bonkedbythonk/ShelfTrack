@@ -17,4 +17,14 @@ public class FakeBookRepository : IBookRepository
     {
         return Task.FromResult(Books.Where(b => b.ReaderId == readerId).ToList());
     }
+    
+    public Task<Book?> GetByIdAsync(int readerId, int bookId)
+    {
+        return Task.FromResult(Books.FirstOrDefault(b => b.Id == bookId && b.ReaderId == readerId));
+    }
+
+    public Task UpdateAsync(Book book)
+    {
+        return Task.CompletedTask;
+    }
 }
