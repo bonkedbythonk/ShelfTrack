@@ -57,6 +57,19 @@
                                     <button type="submit" class="btn btn-sm btn-outline-success">Uitgelezen</button>
                                 </form>
                             }
+                            @if (Model.Shelves.Any())
+                            {
+                                <form method="post" asp-page-handler="AddToShelf" class="d-inline">
+                                    <input type="hidden" name="bookId" value="@book.Id" />
+                                    <select name="shelfId" class="form-select form-select-sm d-inline-block" style="width:10rem">
+                                        @foreach (var ownShelf in Model.Shelves)
+                                        {
+                                            <option value="@ownShelf.Id">@ownShelf.Name</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Op plank zetten</button>
+                                </form>
+                            }
                             <form method="post" asp-page-handler="Delete" class="d-inline"
                                   onsubmit="return confirm('Weet je zeker dat je dit boek wilt verwijderen?');">
                                 <input type="hidden" name="bookId" value="@book.Id" />

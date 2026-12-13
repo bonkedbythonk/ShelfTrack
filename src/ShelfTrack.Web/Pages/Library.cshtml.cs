@@ -8,9 +8,10 @@ using ShelfTrack.Domain;
 namespace ShelfTrack.Web.Pages;
 
 [Authorize]
-public class LibraryModel(BookService bookService) : PageModel
+public class LibraryModel(BookService bookService, ShelfService shelfService) : PageModel
 {
     public List<Book> Books { get; set; } = new();
+    public List<Shelf> Shelves { get; set; } = new();
 
     [TempData]
     public string? Message { get; set; }
@@ -20,6 +21,7 @@ public class LibraryModel(BookService bookService) : PageModel
     public async Task OnGetAsync()
     {
         Books = await bookService.GetLibraryAsync(ReaderId);
+        Shelves = await shelfService.GetShelvesByReaderAsync(ReaderId);
     }
 
     public async Task<IActionResult> OnPostUpdatePageAsync(int bookId, int page)
@@ -58,6 +60,16 @@ public class LibraryModel(BookService bookService) : PageModel
             Message = "Dit boek is niet gevonden.";
         }
 
+        return RedirectToPage();
+    }
+    
+    public async Task<IActionResult> OnPostAddToShelfAsync(int shelfId, int bookId)
+    {
+        bool success = await shelfService.AddBookToShelfAsync(ReaderId, shelfId, bookId);
+        if (!success)
+        {
+            Message = "Dit boek staat al op de plank of de plank is niet gevonden.";
+        }
         return RedirectToPage();
     }
 }

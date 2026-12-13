@@ -1,0 +1,69 @@
+@page
+@model ShelvesModel
+@{
+    ViewData["Title"] = "Planken";
+}
+
+<h1>Planken</h1>
+
+@if (Model.Message != null)
+{
+    <div class="alert alert-danger">@Model.Message</div>
+}
+
+<form method="post" asp-page-handler="Create" class="row g-2 mb-4">
+    <div class="col-auto">
+        <input type="text" name="name" class="form-control" placeholder="Naam van de plank" maxlength="50" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Plank aanmaken</button>
+    </div>
+</form>
+
+@if (Model.Shelves.Count == 0)
+{
+    <p class="text-muted">Je hebt nog geen eigen planken.</p>
+}
+
+@foreach (var shelf in Model.Shelves)
+{
+    <div class="d-flex align-items-center justify-content-between mt-4">
+        <h2 class="h4 mb-0">@shelf.Name (@shelf.Books.Count)</h2>
+        <form method="post" asp-page-handler="Delete"
+              onsubmit="return confirm('Weet je zeker dat je deze plank wilt verwijderen? De boeken blijven in je bibliotheek.');">
+            <input type="hidden" name="shelfId" value="@shelf.Id" />
+            <button type="submit" class="btn btn-sm btn-outline-danger">Plank verwijderen</button>
+        </form>
+    </div>
+
+    @if (shelf.Books.Count == 0)
+    {
+        <p class="text-muted">Geen boeken op deze plank.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th>Titel</th><th>Auteur</th><th>Voortgang</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var book in shelf.Books.OrderBy(b => b.Title))
+                {
+                    var progress = book.ReadingProgress.OrderByDescending(p => p.Id).FirstOrDefault();
+                    <tr>
+                        <td>@book.Title</td>
+                        <td>@book.Author</td>
+                        <td>pagina @(progress?.CurrentPage ?? 0)@(book.PageCount != null ? $" van {book.PageCount}" : "")</td>
+                        <td>
+                            <form method="post" asp-page-handler="RemoveBook" class="d-inline">
+                                <input type="hidden" name="shelfId" value="@shelf.Id" />
+                                <input type="hidden" name="bookId" value="@book.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Van plank halen</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
