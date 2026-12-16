@@ -4,6 +4,7 @@
     ViewData["Title"] = "Boek toevoegen";
 }
 
+<div class="auth-card">
 <h1>Boek toevoegen</h1>
 
 <form method="post">
@@ -24,8 +25,15 @@
         <span asp-validation-for="PageCount" class="text-danger"></span>
     </div>
     <div class="mb-3">
+        <label asp-for="CoverImageUrl" class="form-label"></label>
+        <input asp-for="CoverImageUrl" class="form-control" type="url" placeholder="https://..." />
+        <div class="form-text">Optioneel: link naar een afbeelding van de cover.</div>
+        <span asp-validation-for="CoverImageUrl" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
         <label asp-for="Description" class="form-label"></label>
         <textarea asp-for="Description" class="form-control" rows="3"></textarea>
     </div>
-    <button type="submit" class="btn btn-primary">Boek toevoegen</button>
+    <button type="submit" class="btn btn-primary w-100">Boek toevoegen</button>
 </form>
+</div>

@@ -1,0 +1,76 @@
+@page
+@model SearchModel
+@{
+    ViewData["Title"] = "Boek zoeken";
+    var colors = new[] { "#8A3324", "#2E4A3F", "#3B4A6B", "#6B5B3A", "#5A3E4F", "#4A4A44" };
+}
+
+<div class="page-head">
+    <div>
+        <h1>Boek zoeken</h1>
+        <p class="page-sub">Zoek op titel, auteur of ISBN. Liever zelf invullen? <a asp-page="/AddBook">Boek toevoegen</a></p>
+    </div>
+</div>
+
+<form method="get" class="shelf-card mt-3 search-form" role="search">
+    <label for="q" class="form-label fw-semibold small">Titel, auteur of ISBN</label>
+    <div class="d-flex flex-wrap gap-2">
+        <div class="flex-grow-1 position-relative">
+            <input id="q" name="q" type="search" value="@Model.Query" class="form-control" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" />
+            <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+        </div>
+        <button type="submit" class="btn btn-primary">Zoeken</button>
+    </div>
+</form>
+
+@if (Model.Unavailable)
+{
+    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" role="alert">
+        <span>Zoeken lukt nu niet of duurt te lang. Je kunt het boek ook zelf invullen.</span>
+        <a asp-page="/AddBook" class="btn btn-primary">Zelf invullen</a>
+    </div>
+}
+else if (Model.Query != null && Model.Results.Count == 0)
+{
+    <p class="empty-box mt-3">Geen boeken gevonden. <a asp-page="/AddBook">Vul het zelf in</a>.</p>
+}
+else if (Model.Results.Count > 0)
+{
+    <section class="shelf-card mt-3 py-2" aria-label="Resultaten">
+        <ul class="list-unstyled mb-0">
+            @foreach (var result in Model.Results)
+            {
+                <li class="result-row">
+                    @if (!string.IsNullOrEmpty(result.CoverUrl))
+                    {
+                        <img src="@result.CoverUrl" alt="" class="result-cover" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="result-cover" style="background:@colors[result.Title.Sum(c => c) % colors.Length]" aria-hidden="true"></div>
+                    }
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold">@result.Title</div>
+                        <div class="book-author">@result.Author</div>
+                        @if (result.PageCount != null)
+                        {
+                            <div class="small text-muted">@result.PageCount pagina's</div>
+                        }
+                    </div>
+                    <form method="post" asp-page-handler="Add">
+                        <input type="hidden" name="title" value="@result.Title" />
+                        <input type="hidden" name="author" value="@result.Author" />
+                        <input type="hidden" name="pageCount" value="@result.PageCount" />
+                        <input type="hidden" name="coverUrl" value="@result.CoverUrl" />
+                        <button type="submit" class="btn btn-outline-primary">Toevoegen</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/search.js" asp-append-version="true"></script>
+}

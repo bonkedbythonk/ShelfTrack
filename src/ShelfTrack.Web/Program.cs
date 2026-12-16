@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using ShelfTrack.ApiWrapper;
 using ShelfTrack.Persistence;
 using ShelfTrack.Web.Security;
 using ShelfTrack.Application.Interfaces;
@@ -21,6 +22,8 @@ builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<BookService>();
 builder.Services.AddScoped<IShelfRepository, ShelfRepository>();
 builder.Services.AddScoped<ShelfService>();
+builder.Services.AddHttpClient<IBookLookup, OpenLibraryBookLookup>();
+builder.Services.AddScoped<BookLookupService>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {

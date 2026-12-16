@@ -8,7 +8,7 @@ public class AccountService(IReaderRepository readerRepository, IPasswordHasher 
     public async Task<bool> RegisterAsync(string email, string password)
     {
         string normalizedEmail = email.Trim().ToLower();
-        
+
         if (await readerRepository.ReaderExistsAsync(normalizedEmail))
         {
             return false;

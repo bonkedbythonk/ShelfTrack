@@ -27,7 +27,14 @@ public class AddBookModel(BookService bookService) : PageModel
 
     [BindProperty]
     [Display(Name = "Beschrijving")]
+    
     public string? Description { get; set; }
+    
+    [BindProperty]
+    [Display(Name = "Cover (link)")]
+    [Url(ErrorMessage = "Vul een geldige link in.")]
+    public string? CoverImageUrl { get; set; }
+
 
     public async Task<IActionResult> OnPostAsync()
     {
@@ -38,7 +45,7 @@ public class AddBookModel(BookService bookService) : PageModel
 
         int readerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        bool isAdded = await bookService.AddAsync(readerId, Title, Author, PageCount, null, Description);
+        bool isAdded = await bookService.AddAsync(readerId, Title, Author, PageCount, CoverImageUrl, Description);
         if (!isAdded)
         {
             ModelState.AddModelError(string.Empty, "Vul een titel en een auteur in.");
