@@ -1,69 +1,81 @@
 @page
 @model ShelvesModel
+@using ShelfTrack.Domain
 @{
     ViewData["Title"] = "Planken";
+    var colors = new[] { "#8A3324", "#2E4A3F", "#3B4A6B", "#6B5B3A", "#5A3E4F", "#4A4A44" };
 }
 
-<h1>Planken</h1>
+<div class="page-head">
+    <div>
+        <h1>Planken</h1>
+        <p class="page-sub">Hier beheer je je eigen planken. Een boek zet je op een plank vanuit de Bibliotheek. Te lezen, Aan het lezen en Uitgelezen volgen vanzelf uit je voortgang.</p>
+    </div>
+</div>
 
 @if (Model.Message != null)
 {
-    <div class="alert alert-danger">@Model.Message</div>
+    <div class="alert alert-danger mt-3" role="alert">@Model.Message</div>
 }
 
-<form method="post" asp-page-handler="Create" class="row g-2 mb-4">
-    <div class="col-auto">
-        <input type="text" name="name" class="form-control" placeholder="Naam van de plank" maxlength="50" />
+<form method="post" asp-page-handler="Create" class="shelf-card d-flex flex-wrap align-items-end gap-2 mt-3">
+    <div class="flex-grow-1">
+        <label for="shelfName" class="form-label fw-semibold small">Nieuwe plank</label>
+        <input id="shelfName" type="text" name="name" class="form-control" placeholder="Bijvoorbeeld Vakantielezen" maxlength="50" />
     </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Plank aanmaken</button>
-    </div>
+    <button type="submit" class="btn btn-primary">Plank aanmaken</button>
 </form>
 
 @if (Model.Shelves.Count == 0)
 {
-    <p class="text-muted">Je hebt nog geen eigen planken.</p>
+    <p class="empty-box mt-4">Je hebt nog geen eigen planken.</p>
 }
 
-@foreach (var shelf in Model.Shelves)
-{
-    <div class="d-flex align-items-center justify-content-between mt-4">
-        <h2 class="h4 mb-0">@shelf.Name (@shelf.Books.Count)</h2>
-        <form method="post" asp-page-handler="Delete"
-              onsubmit="return confirm('Weet je zeker dat je deze plank wilt verwijderen? De boeken blijven in je bibliotheek.');">
-            <input type="hidden" name="shelfId" value="@shelf.Id" />
-            <button type="submit" class="btn btn-sm btn-outline-danger">Plank verwijderen</button>
-        </form>
-    </div>
+<div class="row g-3 mt-1">
+    @foreach (var shelf in Model.Shelves)
+    {
+        <div class="col-12">
+            <section class="shelf-card h-100" aria-label="@shelf.Name">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="h5 mb-0">@shelf.Name <span class="shelf-count">@shelf.Books.Count @(shelf.Books.Count == 1 ? "boek" : "boeken")</span></h2>
+                    <form method="post" asp-page-handler="Delete"
+                          onsubmit="return confirm('Weet je zeker dat je deze plank wilt verwijderen? De boeken blijven in je bibliotheek.');">
+                        <input type="hidden" name="shelfId" value="@shelf.Id" />
+                        <button type="submit" class="btn btn-sm btn-quiet text-danger">Plank verwijderen</button>
+                    </form>
+                </div>
 
-    @if (shelf.Books.Count == 0)
-    {
-        <p class="text-muted">Geen boeken op deze plank.</p>
-    }
-    else
-    {
-        <table class="table">
-            <thead>
-                <tr><th>Titel</th><th>Auteur</th><th>Voortgang</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var book in shelf.Books.OrderBy(b => b.Title))
+                @if (shelf.Books.Count == 0)
                 {
-                    var progress = book.ReadingProgress.OrderByDescending(p => p.Id).FirstOrDefault();
-                    <tr>
-                        <td>@book.Title</td>
-                        <td>@book.Author</td>
-                        <td>pagina @(progress?.CurrentPage ?? 0)@(book.PageCount != null ? $" van {book.PageCount}" : "")</td>
-                        <td>
-                            <form method="post" asp-page-handler="RemoveBook" class="d-inline">
+                    <p class="empty-box mb-0">Geen boeken op deze plank. Zet een boek erop vanuit de Bibliotheek.</p>
+                }
+                else
+                {
+                    @foreach (var book in shelf.Books.OrderBy(b => b.Title))
+                    {
+                        var progress = book.ReadingProgress.OrderByDescending(p => p.Id).FirstOrDefault();
+                        <div class="shelf-row">
+                            @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                            {
+                                <img src="@book.CoverImageUrl" alt="" class="book-cover small" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="book-cover small" style="background:@colors[book.Id % colors.Length]" aria-hidden="true"></div>
+                            }
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-semibold">@book.Title</div>
+                                <div class="small text-muted">@book.Author - pagina @(progress?.CurrentPage ?? 0)@(book.PageCount != null ? $" van {book.PageCount}" : "")</div>
+                            </div>
+                            <form method="post" asp-page-handler="RemoveBook">
                                 <input type="hidden" name="shelfId" value="@shelf.Id" />
                                 <input type="hidden" name="bookId" value="@book.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">Van plank halen</button>
+                                <button type="submit" class="btn btn-sm btn-quiet">Van plank halen</button>
                             </form>
-                        </td>
-                    </tr>
+                        </div>
+                    }
                 }
-            </tbody>
-        </table>
+            </section>
+        </div>
     }
-}
+</div>

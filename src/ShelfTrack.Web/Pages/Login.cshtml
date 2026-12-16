@@ -4,6 +4,7 @@
     ViewData["Title"] = "Inloggen";
 }
 
+<div class="auth-card">
 <h1>Inloggen</h1>
 
 <form method="post">
@@ -18,5 +19,6 @@
         <input asp-for="Password" class="form-control" type="password" />
         <span asp-validation-for="Password" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Inloggen</button>
+    <button type="submit" class="btn btn-primary w-100">Inloggen</button>
 </form>
+</div>

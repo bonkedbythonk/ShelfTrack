@@ -1,11 +1,22 @@
 ﻿@page
 @model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
 
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <p>Ingelogd als @User.Identity.Name.</p>
-}
-else
-{
-    <p><a asp-page="/Login">Inloggen</a> of <a asp-page="/Register">registreren</a></p>
-}
+<section class="hero">
+    <h1>Houd je boeken en leesvoortgang bij</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p>Welkom terug. Ga verder waar je gebleven was.</p>
+        <a asp-page="/Library" class="btn btn-primary btn-lg">Naar mijn bibliotheek</a>
+    }
+    else
+    {
+        <p>Zet je boeken op planken en zie in één oogopslag hoe ver je bent. Zonder volgers en zonder feed, alleen jij en je boeken.</p>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-page="/Register" class="btn btn-primary btn-lg">Account aanmaken</a>
+            <a asp-page="/Login" class="btn btn-outline-primary btn-lg">Inloggen</a>
+        </div>
+    }
+</section>

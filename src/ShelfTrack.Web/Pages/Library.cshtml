@@ -9,76 +9,157 @@
         (Status: ReadingStatus.InProgress, Name: "Aan het lezen"),
         (Status: ReadingStatus.Completed, Name: "Uitgelezen")
     };
+    var colors = new[] { "#8A3324", "#2E4A3F", "#3B4A6B", "#6B5B3A", "#5A3E4F", "#4A4A44" };
 }
 
-<h1>Bibliotheek</h1>
-
-<a asp-page="/AddBook" class="btn btn-primary mb-3">Boek toevoegen</a>
+<div class="page-head">
+    <div>
+        <h1>Bibliotheek</h1>
+        <p class="page-sub">@Model.Books.Count @(Model.Books.Count == 1 ? "boek" : "boeken") op @Model.Shelves.Count @(Model.Shelves.Count == 1 ? "eigen plank" : "eigen planken")</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-page="/Search" class="btn btn-primary">Boek zoeken</a>
+        <a asp-page="/AddBook" class="btn btn-outline-primary">Zelf invullen</a>
+    </div>
+</div>
 
 @if (Model.Message != null)
 {
-    <div class="alert alert-danger">@Model.Message</div>
+    <div class="alert alert-danger mt-3" role="alert">@Model.Message</div>
 }
 
-@foreach (var shelf in shelves)
+@if (Model.Books.Count == 0)
+{
+    <p class="empty-box mt-4">Je hebt nog geen boeken. Voeg je eerste boek toe om te beginnen.</p>
+}
+
+@foreach (var shelf in Model.Books.Count == 0 ? shelves.Take(0) : shelves)
 {
     var books = Model.Books.Where(b => (Model.ProgressOf(b)?.Status ?? ReadingStatus.NotStarted) == shelf.Status).ToList();
 
-    <h2 class="h4 mt-4">@shelf.Name (@books.Count)</h2>
+    <h2 class="shelf-title">@shelf.Name <span class="shelf-count">@books.Count @(books.Count == 1 ? "boek" : "boeken")</span></h2>
 
     @if (books.Count == 0)
     {
-        <p class="text-muted">Geen boeken op deze plank.</p>
+        <p class="empty-box">Geen boeken op deze plank.</p>
     }
     else
     {
-        <table class="table">
-            <thead>
-                <tr><th>Titel</th><th>Auteur</th><th>Voortgang</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var book in books)
-                {
-                    var progress = Model.ProgressOf(book);
-                    <tr>
-                        <td>@book.Title</td>
-                        <td>@book.Author</td>
-                        <td>pagina @(progress?.CurrentPage ?? 0)@(book.PageCount != null ? $" van {book.PageCount}" : "")</td>
-                        <td>
+        <div class="row g-0">
+            @foreach (var book in books)
+            {
+                var progress = Model.ProgressOf(book);
+                var current = progress?.CurrentPage ?? 0;
+                var percent = book.PageCount > 0 ? Math.Min(100, current * 100 / book.PageCount.Value) : 0;
+                <div class="col-12">
+                    <article class="book-card h-100 d-flex gap-4">
+                        @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                        {
+                            <img src="@book.CoverImageUrl" alt="" class="book-cover" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="book-cover" style="background:@colors[book.Id % colors.Length]" aria-hidden="true">@book.Title</div>
+                        }
+                        <div class="flex-grow-1 min-w-0">
+                            <h3 class="book-title">@book.Title</h3>
+                            <div class="book-author @(string.IsNullOrWhiteSpace(book.Description) ? "mb-3" : "mb-1")">@book.Author</div>
+                            @if (!string.IsNullOrWhiteSpace(book.Description))
+                            {
+                                <p class="book-description mb-3">@book.Description</p>
+                            }
+
+                            @{
+                                var onShelves = Model.Shelves.Where(s => s.Books.Any(b => b.Id == book.Id)).ToList();
+                            }
+                            @if (onShelves.Count > 0)
+                            {
+                                <div class="book-shelves mb-3">
+                                    <span class="small text-muted">Op plank:</span>
+                                    @foreach (var onShelf in onShelves)
+                                    {
+                                        <span class="shelf-chip">@onShelf.Name</span>
+                                    }
+                                </div>
+                            }
+
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>pagina @current@(book.PageCount != null ? $" van {book.PageCount}" : "")</span>
+                                <span class="fw-semibold">@percent%</span>
+                            </div>
+                            <div class="progress mb-3" role="progressbar" aria-label="Voortgang van @book.Title" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width:@percent%"></div>
+                            </div>
+
                             @if (shelf.Status != ReadingStatus.Completed)
                             {
-                                <form method="post" asp-page-handler="UpdatePage" class="d-inline">
-                                    <input type="hidden" name="bookId" value="@book.Id" />
-                                    <input type="number" name="page" min="0" class="form-control form-control-sm" style="width:6rem" />
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Opslaan</button>
-                                </form>
-                                <form method="post" asp-page-handler="Complete" class="d-inline">
-                                    <input type="hidden" name="bookId" value="@book.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-success">Uitgelezen</button>
-                                </form>
-                            }
-                            @if (Model.Shelves.Any())
-                            {
-                                <form method="post" asp-page-handler="AddToShelf" class="d-inline">
-                                    <input type="hidden" name="bookId" value="@book.Id" />
-                                    <select name="shelfId" class="form-select form-select-sm d-inline-block" style="width:10rem">
-                                        @foreach (var ownShelf in Model.Shelves)
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <form method="post" asp-page-handler="UpdatePage" class="d-flex align-items-center gap-2" data-page-form>
+                                        <input type="hidden" name="bookId" value="@book.Id" />
+                                        <input type="number" name="page" value="@current" min="0" max="@book.PageCount" class="form-control page-input" aria-label="Huidige pagina van @book.Title" />
+                                        @if (book.PageCount != null)
                                         {
-                                            <option value="@ownShelf.Id">@ownShelf.Name</option>
+                                            <span class="small text-muted">van @book.PageCount</span>
                                         }
-                                    </select>
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Op plank zetten</button>
-                                </form>
+                                        <button type="submit" class="btn btn-outline-primary" disabled>Opslaan</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Complete">
+                                        <input type="hidden" name="bookId" value="@book.Id" />
+                                        <button type="submit" class="btn btn-outline-success">Uitgelezen</button>
+                                    </form>
+                                </div>
                             }
-                            <form method="post" asp-page-handler="Delete" class="d-inline"
-                                  onsubmit="return confirm('Weet je zeker dat je dit boek wilt verwijderen?');">
-                                <input type="hidden" name="bookId" value="@book.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Verwijderen</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                            else
+                            {
+                                <div class="done-label mb-2">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                    Uitgelezen
+                                </div>
+                            }
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div>
+                                    @if (Model.Shelves.Any())
+                                    {
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-quiet dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Op plank zetten</button>
+                                            <ul class="dropdown-menu">
+                                                @foreach (var ownShelf in Model.Shelves)
+                                                {
+                                                    <li>
+                                                        <form method="post" asp-page-handler="AddToShelf">
+                                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                                            <button type="submit" name="shelfId" value="@ownShelf.Id" class="dropdown-item">@ownShelf.Name</button>
+                                                        </form>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+                                </div>
+                                <form method="post" asp-page-handler="Delete"
+                                      onsubmit="return confirm('Weet je zeker dat je dit boek wilt verwijderen?');">
+                                    <input type="hidden" name="bookId" value="@book.Id" />
+                                    <button type="submit" class="btn btn-sm btn-quiet text-danger">Verwijderen</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
     }
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-page-form]').forEach(function (form) {
+            var input = form.querySelector('input[name=page]');
+            var button = form.querySelector('button[type=submit]');
+            var start = input.value;
+            input.addEventListener('input', function () {
+                button.disabled = input.value === '' || input.value === start;
+            });
+        });
+    </script>
 }
