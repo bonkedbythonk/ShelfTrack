@@ -25,15 +25,15 @@ public class LoginModel(AccountService accountService) : PageModel
             return Page();
         }
         
-        var reader = await accountService.LoginAsync(Email, Password);
+        var account = await accountService.LoginAsync(Email, Password);
         
-        if (reader == null)
+        if (account == null)
         {
             ModelState.AddModelError(string.Empty, "E-mailadres of wachtwoord is onjuist.");
             return Page();
         }
 
-        await ReaderSignIn.SignInAsync(HttpContext, reader);
+        await AccountSignIn.SignInAsync(HttpContext, account);
         
         if (Url.IsLocalUrl(returnUrl))
         {

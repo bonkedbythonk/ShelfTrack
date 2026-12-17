@@ -16,7 +16,7 @@ builder.Services.AddRazorPages();
 builder.Services.AddDbContext<ShelfTrackDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.")));
 builder.Services.AddScoped<IPasswordHasher, IdentityPasswordHasher>();
-builder.Services.AddScoped<IReaderRepository, ReaderRepository>();
+builder.Services.AddScoped<IAccountRepository, AccountRepository>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<BookService>();

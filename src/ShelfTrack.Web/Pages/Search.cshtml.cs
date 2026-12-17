@@ -14,7 +14,7 @@ public class SearchModel(BookLookupService bookLookupService, BookService bookSe
     public IReadOnlyList<BookSuggestion> Results { get; set; } = [];
     public bool Unavailable { get; set; }
 
-    private int ReaderId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     public async Task OnGetAsync(string? q)
     {
@@ -50,7 +50,7 @@ public class SearchModel(BookLookupService bookLookupService, BookService bookSe
 
     public async Task<IActionResult> OnPostAddAsync(string title, string author, int? pageCount, string? coverUrl)
     {
-        await bookService.AddAsync(ReaderId, title, author, pageCount, coverUrl, null);
+        await bookService.AddAsync(AccountId, title, author, pageCount, coverUrl, null);
         return RedirectToPage("/Library");
     }
 }

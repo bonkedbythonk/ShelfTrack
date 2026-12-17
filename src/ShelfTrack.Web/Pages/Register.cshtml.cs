@@ -31,9 +31,9 @@ public class RegisterModel(AccountService accountService) : PageModel
             ModelState.AddModelError(nameof(Email), "Dit e-mailadres is al in gebruik.");
             return Page();
         }
-        var reader = await accountService.LoginAsync(Email, Password);
+        var account = await accountService.LoginAsync(Email, Password);
 
-        await ReaderSignIn.SignInAsync(HttpContext, reader!);
+        await AccountSignIn.SignInAsync(HttpContext, account!);
         
         return RedirectToPage("/Library");
     }

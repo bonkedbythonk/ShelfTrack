@@ -16,19 +16,19 @@ public class LibraryModel(BookService bookService, ShelfService shelfService) : 
     [TempData]
     public string? Message { get; set; }
 
-    private int ReaderId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     public async Task OnGetAsync()
     {
-        Books = await bookService.GetLibraryAsync(ReaderId);
-        Shelves = await shelfService.GetShelvesByReaderAsync(ReaderId);
+        Books = await bookService.GetLibraryAsync(AccountId);
+        Shelves = await shelfService.GetShelvesByAccountAsync(AccountId);
     }
 
     public async Task<IActionResult> OnPostUpdatePageAsync(int bookId, int page)
     {
         try
         {
-            bool isUpdated = await bookService.UpdatePageAsync(ReaderId, bookId, page);
+            bool isUpdated = await bookService.UpdatePageAsync(AccountId, bookId, page);
             if (!isUpdated)
             {
                 Message = "Dit boek is niet gevonden.";
@@ -43,7 +43,7 @@ public class LibraryModel(BookService bookService, ShelfService shelfService) : 
 
     public async Task<IActionResult> OnPostCompleteAsync(int bookId)
     {
-        await bookService.MarkAsCompletedAsync(ReaderId, bookId);
+        await bookService.MarkAsCompletedAsync(AccountId, bookId);
         return RedirectToPage();
     }
 
@@ -54,7 +54,7 @@ public class LibraryModel(BookService bookService, ShelfService shelfService) : 
     
     public async Task<IActionResult> OnPostDeleteAsync(int bookId)
     {
-        var deleted = await bookService.DeleteAsync(ReaderId, bookId);
+        var deleted = await bookService.DeleteAsync(AccountId, bookId);
         if (!deleted)
         {
             Message = "Dit boek is niet gevonden.";
@@ -65,7 +65,7 @@ public class LibraryModel(BookService bookService, ShelfService shelfService) : 
     
     public async Task<IActionResult> OnPostAddToShelfAsync(int shelfId, int bookId)
     {
-        bool success = await shelfService.AddBookToShelfAsync(ReaderId, shelfId, bookId);
+        bool success = await shelfService.AddBookToShelfAsync(AccountId, shelfId, bookId);
         if (!success)
         {
             Message = "Dit boek staat al op de plank of de plank is niet gevonden.";

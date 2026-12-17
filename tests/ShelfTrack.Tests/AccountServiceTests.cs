@@ -8,21 +8,21 @@ namespace ShelfTrack.Tests;
 public class AccountServiceTests
 {
     [Fact]
-    public async Task RegisterAsync_NewEmail_SavesReaderWithHashedPassword()
+    public async Task RegisterAsync_NewEmail_SavesAccountWithHashedPassword()
     {
         // Arrange
-        var readerRepository = new FakeReaderRepository();
+        var accountRepository = new FakeAccountRepository();
         var passwordHasher = new FakePasswordHasher();
-        var accountService = new AccountService(readerRepository, passwordHasher);
+        var accountService = new AccountService(accountRepository, passwordHasher);
         
         // Act
         bool result = await accountService.RegisterAsync("Test@Example.com ", "password123");
         
         // Assert
         Assert.True(result);
-        Assert.Single(readerRepository.Readers);
-        Assert.Equal("test@example.com", readerRepository.Readers[0].Email);
-        Assert.Equal("hash-from-password123", readerRepository.Readers[0].PasswordHash);
+        Assert.Single(accountRepository.Accounts);
+        Assert.Equal("test@example.com", accountRepository.Accounts[0].Email);
+        Assert.Equal("hash-from-password123", accountRepository.Accounts[0].PasswordHash);
     }
 
     [Fact]
@@ -30,10 +30,10 @@ public class AccountServiceTests
     {
         //Arrange
         var passwordHasher = new FakePasswordHasher();
-        var readerRepository = new FakeReaderRepository();
-        var accountService = new AccountService(readerRepository, passwordHasher);
+        var accountRepository = new FakeAccountRepository();
+        var accountService = new AccountService(accountRepository, passwordHasher);
         
-        readerRepository.Readers.Add(new Reader
+        accountRepository.Accounts.Add(new Account
         {
             Email = "test@example.com",
             PasswordHash = "hash-from-password123"
@@ -44,23 +44,23 @@ public class AccountServiceTests
 
         //Assert
         Assert.False(result);
-        Assert.Single(readerRepository.Readers);    
+        Assert.Single(accountRepository.Accounts);    
     }
     
     [Fact]
-    public async Task LoginAsync_CorrectCredentials_ReturnsReader()
+    public async Task LoginAsync_CorrectCredentials_ReturnsAccount()
     {
         // Arrange
         var passwordHasher = new FakePasswordHasher();
-        var readerRepository = new FakeReaderRepository();
-        var accountService = new AccountService(readerRepository, passwordHasher);
+        var accountRepository = new FakeAccountRepository();
+        var accountService = new AccountService(accountRepository, passwordHasher);
 
-        var reader = new Reader
+        var account = new Account
         {
             Email = "test@example.com",
             PasswordHash = "hash-from-password123"
         };
-        readerRepository.Readers.Add(reader);
+        accountRepository.Accounts.Add(account);
 
         // Act
         var result = await accountService.LoginAsync("test@example.com", "password123");
@@ -75,15 +75,15 @@ public class AccountServiceTests
     {
         // Arrange
         var passwordHasher = new FakePasswordHasher();
-        var readerRepository = new FakeReaderRepository();
-        var accountService = new AccountService(readerRepository, passwordHasher);
+        var accountRepository = new FakeAccountRepository();
+        var accountService = new AccountService(accountRepository, passwordHasher);
         
-        var reader = new Reader
+        var account = new Account
         {
             Email = "test@example.com",
             PasswordHash = "hash-from-password123"
         };
-        readerRepository.Readers.Add(reader);
+        accountRepository.Accounts.Add(account);
         
         // Act
         var result = await accountService.LoginAsync("test@example.com", "wrongpassword");
@@ -97,8 +97,8 @@ public class AccountServiceTests
     {
         // Arrange
         var passwordHasher = new FakePasswordHasher();
-        var readerRepository = new FakeReaderRepository();
-        var accountService = new AccountService(readerRepository, passwordHasher);
+        var accountRepository = new FakeAccountRepository();
+        var accountService = new AccountService(accountRepository, passwordHasher);
         
         // Act
         var result = await accountService.LoginAsync("nonexistent@example.com", "password123");

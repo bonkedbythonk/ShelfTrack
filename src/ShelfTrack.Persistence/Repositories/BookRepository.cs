@@ -12,20 +12,20 @@ public class BookRepository(ShelfTrackDbContext context) : IBookRepository
         await context.SaveChangesAsync();
     }
 
-    public async Task<List<Book>> GetByReaderAsync(int readerId)
+    public async Task<List<Book>> GetByAccountAsync(int accountId)
     {
         return await context.Books
             .Include(b => b.ReadingProgress)
-            .Where(b => b.ReaderId == readerId)
+            .Where(b => b.AccountId == accountId)
             .OrderBy(b => b.Title)
             .ToListAsync();
     }
     
-    public async Task<Book?> GetByIdAsync(int readerId, int bookId)
+    public async Task<Book?> GetByIdAsync(int accountId, int bookId)
     {
         return await context.Books
             .Include(b => b.ReadingProgress)
-            .FirstOrDefaultAsync(b => b.Id == bookId && b.ReaderId == readerId);
+            .FirstOrDefaultAsync(b => b.Id == bookId && b.AccountId == accountId);
     }
     
     public async Task UpdateAsync(Book book)

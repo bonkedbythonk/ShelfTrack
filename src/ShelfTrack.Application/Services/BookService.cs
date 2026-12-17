@@ -5,7 +5,7 @@ namespace ShelfTrack.Application.Services;
 
 public class BookService(IBookRepository bookRepository)
 {
-    public async Task<bool> AddAsync(int readerId, string title, string author, int? pageCount, string? coverImageUrl, string? description)
+    public async Task<bool> AddAsync(int accountId, string title, string author, int? pageCount, string? coverImageUrl, string? description)
     {
         if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(author))
         {
@@ -14,7 +14,7 @@ public class BookService(IBookRepository bookRepository)
 
         var book = new Book
         {
-            ReaderId = readerId,
+            AccountId = accountId,
             Title = title.Trim(),
             Author = author.Trim(),
             PageCount = pageCount,
@@ -27,14 +27,14 @@ public class BookService(IBookRepository bookRepository)
         return true;
     }
 
-    public async Task<List<Book>> GetLibraryAsync(int readerId)
+    public async Task<List<Book>> GetLibraryAsync(int accountId)
     {
-        return await bookRepository.GetByReaderAsync(readerId);
+        return await bookRepository.GetByAccountAsync(accountId);
     }
     
-    public async Task<bool> UpdatePageAsync(int readerId, int bookId, int page)
+    public async Task<bool> UpdatePageAsync(int accountId, int bookId, int page)
     {
-        var book = await bookRepository.GetByIdAsync(readerId, bookId);
+        var book = await bookRepository.GetByIdAsync(accountId, bookId);
         if (book == null)
         {
             return false;
@@ -47,9 +47,9 @@ public class BookService(IBookRepository bookRepository)
         return true;
     }
 
-    public async Task<bool> MarkAsCompletedAsync(int readerId, int bookId)
+    public async Task<bool> MarkAsCompletedAsync(int accountId, int bookId)
     {
-        var book = await bookRepository.GetByIdAsync(readerId, bookId);
+        var book = await bookRepository.GetByIdAsync(accountId, bookId);
         if (book == null)
         {
             return false;
@@ -62,9 +62,9 @@ public class BookService(IBookRepository bookRepository)
         return true;
     }
     
-    public async Task<bool> DeleteAsync(int readerId, int bookId)
+    public async Task<bool> DeleteAsync(int accountId, int bookId)
     {
-        var book = await bookRepository.GetByIdAsync(readerId, bookId);
+        var book = await bookRepository.GetByIdAsync(accountId, bookId);
         if (book == null)
         {
             return false;

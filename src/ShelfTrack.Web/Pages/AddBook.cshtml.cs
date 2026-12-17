@@ -43,9 +43,9 @@ public class AddBookModel(BookService bookService) : PageModel
             return Page();
         }
 
-        int readerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        int accountId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        bool isAdded = await bookService.AddAsync(readerId, Title, Author, PageCount, CoverImageUrl, Description);
+        bool isAdded = await bookService.AddAsync(accountId, Title, Author, PageCount, CoverImageUrl, Description);
         if (!isAdded)
         {
             ModelState.AddModelError(string.Empty, "Vul een titel en een auteur in.");

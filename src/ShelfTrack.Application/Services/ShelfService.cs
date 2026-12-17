@@ -5,7 +5,7 @@ namespace ShelfTrack.Application.Services;
 
 public class ShelfService(IShelfRepository shelfRepository, IBookRepository bookRepository)
 {
-    public async Task<bool> CreateShelfAsync(int readerId, string name)
+    public async Task<bool> CreateShelfAsync(int accountId, string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -14,7 +14,7 @@ public class ShelfService(IShelfRepository shelfRepository, IBookRepository book
 
         string cleanName = name.Trim();
 
-        var shelves = await shelfRepository.GetByReaderAsync(readerId);
+        var shelves = await shelfRepository.GetByAccountAsync(accountId);
         if (shelves.Any(s => string.Equals(s.Name, cleanName, StringComparison.OrdinalIgnoreCase)))
         {
             return false;
@@ -22,7 +22,7 @@ public class ShelfService(IShelfRepository shelfRepository, IBookRepository book
 
         var shelf = new Shelf
         {
-            ReaderId = readerId,
+            AccountId = accountId,
             Name = cleanName
         };
 
@@ -30,20 +30,20 @@ public class ShelfService(IShelfRepository shelfRepository, IBookRepository book
         return true;
     }
     
-    public async Task<List<Shelf>> GetShelvesByReaderAsync(int readerId)
+    public async Task<List<Shelf>> GetShelvesByAccountAsync(int accountId)
     {
-        return await shelfRepository.GetByReaderAsync(readerId);
+        return await shelfRepository.GetByAccountAsync(accountId);
     }
     
-    public async Task<bool> AddBookToShelfAsync(int readerId, int shelfId, int bookId)
+    public async Task<bool> AddBookToShelfAsync(int accountId, int shelfId, int bookId)
     {
-        var shelf = await shelfRepository.GetByIdAsync(readerId, shelfId);
+        var shelf = await shelfRepository.GetByIdAsync(accountId, shelfId);
         if (shelf == null)
         {
             return false;
         }
 
-        var book = await bookRepository.GetByIdAsync(readerId, bookId);
+        var book = await bookRepository.GetByIdAsync(accountId, bookId);
         if (book == null)
         {
             return false;
@@ -59,9 +59,9 @@ public class ShelfService(IShelfRepository shelfRepository, IBookRepository book
         return true;
     }
     
-    public async Task<bool> RemoveBookFromShelfAsync(int readerId, int shelfId, int bookId)
+    public async Task<bool> RemoveBookFromShelfAsync(int accountId, int shelfId, int bookId)
     {
-        var shelf = await shelfRepository.GetByIdAsync(readerId, shelfId);
+        var shelf = await shelfRepository.GetByIdAsync(accountId, shelfId);
         if (shelf == null)
         {
             return false;
@@ -78,9 +78,9 @@ public class ShelfService(IShelfRepository shelfRepository, IBookRepository book
         return true;
     }
     
-    public async Task<bool> DeleteShelfAsync(int readerId, int shelfId)
+    public async Task<bool> DeleteShelfAsync(int accountId, int shelfId)
     {
-        var shelf = await shelfRepository.GetByIdAsync(readerId, shelfId);
+        var shelf = await shelfRepository.GetByIdAsync(accountId, shelfId);
         if (shelf == null)
         {
             return false;

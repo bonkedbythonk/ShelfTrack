@@ -13,14 +13,14 @@ public class FakeShelfRepository : IShelfRepository
         return Task.CompletedTask;
     }
     
-    public Task<List<Shelf>> GetByReaderAsync(int readerId)
+    public Task<List<Shelf>> GetByAccountAsync(int accountId)
     {
-        return Task.FromResult(Shelves.Where(s => s.ReaderId == readerId).ToList());
+        return Task.FromResult(Shelves.Where(s => s.AccountId == accountId).ToList());
     }
     
-    public Task<Shelf?> GetByIdAsync(int readerId, int shelfId)
+    public Task<Shelf?> GetByIdAsync(int accountId, int shelfId)
     {
-        return Task.FromResult(Shelves.FirstOrDefault(s => s.Id == shelfId && s.ReaderId == readerId));
+        return Task.FromResult(Shelves.FirstOrDefault(s => s.Id == shelfId && s.AccountId == accountId));
     }
     
     public Task UpdateAsync(Shelf shelf)

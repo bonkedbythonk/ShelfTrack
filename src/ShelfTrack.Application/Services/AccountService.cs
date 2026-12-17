@@ -3,36 +3,36 @@ using ShelfTrack.Domain;
 
 namespace ShelfTrack.Application.Services;
 
-public class AccountService(IReaderRepository readerRepository, IPasswordHasher passwordHasher)
+public class AccountService(IAccountRepository accountRepository, IPasswordHasher passwordHasher)
 {
     public async Task<bool> RegisterAsync(string email, string password)
     {
         string normalizedEmail = email.Trim().ToLower();
 
-        if (await readerRepository.ReaderExistsAsync(normalizedEmail))
+        if (await accountRepository.AccountExistsAsync(normalizedEmail))
         {
             return false;
         }
         
-        var reader = new Reader
+        var account = new Account
         {
             Email = normalizedEmail,
             PasswordHash = passwordHasher.Hash(password)
         };
-        await readerRepository.AddAsync(reader);
+        await accountRepository.AddAsync(account);
         return true;
     }
     
-    public async Task<Reader?> LoginAsync(string email, string password)
+    public async Task<Account?> LoginAsync(string email, string password)
     {
         string normalizedEmail = email.Trim().ToLower();
-        var reader = await readerRepository.GetByEmailAsync(normalizedEmail);
+        var account = await accountRepository.GetByEmailAsync(normalizedEmail);
         
-        if (reader == null || !passwordHasher.Verify(password, reader.PasswordHash))
+        if (account == null || !passwordHasher.Verify(password, account.PasswordHash))
         {
             return null;
         }
         
-        return reader;
+        return account;
     }
 }

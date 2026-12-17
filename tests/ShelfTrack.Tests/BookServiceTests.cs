@@ -8,7 +8,7 @@ namespace ShelfTrack.Tests;
 public class BookServiceTests
 {
     [Fact]
-    public async Task AddAsync_TitleAndAuthor_SavesBookForReader()
+    public async Task AddAsync_TitleAndAuthor_SavesBookForAccount()
     {
         // Arrange
         var bookRepository = new FakeBookRepository();
@@ -21,7 +21,7 @@ public class BookServiceTests
         Assert.True(result);
         Assert.Single(bookRepository.Books);
         Assert.Equal("Testboek", bookRepository.Books[0].Title);
-        Assert.Equal(1, bookRepository.Books[0].ReaderId);
+        Assert.Equal(1, bookRepository.Books[0].AccountId);
         Assert.Single(bookRepository.Books[0].ReadingProgress);
         Assert.Equal(ReadingStatus.NotStarted, bookRepository.Books[0].ReadingProgress.First().Status);
     }
@@ -70,7 +70,7 @@ public class BookServiceTests
     }
     
     [Fact]
-    public async Task UpdatePageAsync_OtherReadersBook_ReturnsFalse()
+    public async Task UpdatePageAsync_OtherAccountsBook_ReturnsFalse()
     {
         var bookRepository = new FakeBookRepository();
         var bookService = new BookService(bookRepository);
@@ -97,7 +97,7 @@ public class BookServiceTests
     }
 
     [Fact]
-    public async Task DeleteAsync_OtherReadersBook_ReturnsFalse()
+    public async Task DeleteAsync_OtherAccountsBook_ReturnsFalse()
     {
         var bookRepository = new FakeBookRepository();
         var bookService = new BookService(bookRepository);

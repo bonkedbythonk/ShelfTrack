@@ -13,14 +13,14 @@ public class FakeBookRepository : IBookRepository
         return Task.CompletedTask;
     }
 
-    public Task<List<Book>> GetByReaderAsync(int readerId)
+    public Task<List<Book>> GetByAccountAsync(int accountId)
     {
-        return Task.FromResult(Books.Where(b => b.ReaderId == readerId).ToList());
+        return Task.FromResult(Books.Where(b => b.AccountId == accountId).ToList());
     }
     
-    public Task<Book?> GetByIdAsync(int readerId, int bookId)
+    public Task<Book?> GetByIdAsync(int accountId, int bookId)
     {
-        return Task.FromResult(Books.FirstOrDefault(b => b.Id == bookId && b.ReaderId == readerId));
+        return Task.FromResult(Books.FirstOrDefault(b => b.Id == bookId && b.AccountId == accountId));
     }
 
     public Task UpdateAsync(Book book)

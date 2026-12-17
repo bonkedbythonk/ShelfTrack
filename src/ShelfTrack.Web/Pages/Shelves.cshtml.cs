@@ -15,16 +15,16 @@ public class ShelvesModel(ShelfService shelfService) : PageModel
     [TempData]
     public string? Message { get; set; }
 
-    private int ReaderId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     public async Task OnGetAsync()
     {
-        Shelves = await shelfService.GetShelvesByReaderAsync(ReaderId);
+        Shelves = await shelfService.GetShelvesByAccountAsync(AccountId);
     }
     
     public async Task<IActionResult> OnPostCreateAsync(string name)
     {
-        bool success = await shelfService.CreateShelfAsync(ReaderId, name);
+        bool success = await shelfService.CreateShelfAsync(AccountId, name);
         if (!success)
         {
             Message = "Deze naam is leeg of bestaat al.";
@@ -35,7 +35,7 @@ public class ShelvesModel(ShelfService shelfService) : PageModel
     
     public async Task<IActionResult> OnPostDeleteAsync(int shelfId)
     {
-        bool success = await shelfService.DeleteShelfAsync(ReaderId, shelfId);
+        bool success = await shelfService.DeleteShelfAsync(AccountId, shelfId);
         if (!success)
         {
             Message = "Deze plank is niet gevonden.";
@@ -45,7 +45,7 @@ public class ShelvesModel(ShelfService shelfService) : PageModel
     
     public async Task<IActionResult> OnPostRemoveBookAsync(int shelfId, int bookId)
     {
-        bool success = await shelfService.RemoveBookFromShelfAsync(ReaderId, shelfId, bookId);
+        bool success = await shelfService.RemoveBookFromShelfAsync(AccountId, shelfId, bookId);
         if (!success)
         {
             Message = "Dit boek staat niet op de plank.";

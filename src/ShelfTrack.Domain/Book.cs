@@ -9,8 +9,8 @@ public class Book
     public string? CoverImageUrl { get; set; }
     public string? Description { get; set; }
     
-    public int ReaderId { get; set; }
-    public Reader Reader { get; set; } = null!;
+    public int AccountId { get; set; }
+    public Account Account { get; set; } = null!;
     
     public ICollection<ReadingProgress> ReadingProgress { get; set; } = new List<ReadingProgress>();
     public ICollection<Shelf> Shelves { get; set; } = new List<Shelf>();

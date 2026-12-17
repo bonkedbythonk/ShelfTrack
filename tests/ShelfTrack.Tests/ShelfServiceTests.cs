@@ -13,11 +13,11 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
+        int accountId = 1;
         string shelfName = "Favorieten";
 
         // Act
-        bool result = await shelfService.CreateShelfAsync(readerId, shelfName);
+        bool result = await shelfService.CreateShelfAsync(accountId, shelfName);
 
         // Assert
         Assert.True(result);
@@ -32,11 +32,11 @@ public class ShelfServiceTests
         var fakeBookRepository = new FakeBookRepository();
         var fakeShelfRepository = new FakeShelfRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
+        int accountId = 1;
         string shelfName = " ";
 
         // Act
-        bool result = await shelfService.CreateShelfAsync(readerId, shelfName);
+        bool result = await shelfService.CreateShelfAsync(accountId, shelfName);
 
         // Assert
         Assert.False(result);
@@ -50,11 +50,11 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
+        int accountId = 1;
         string shelfName = "  Favorieten  ";
 
         // Act
-        bool result = await shelfService.CreateShelfAsync(readerId, shelfName);
+        bool result = await shelfService.CreateShelfAsync(accountId, shelfName);
 
         // Assert
         Assert.True(result);
@@ -69,13 +69,13 @@ public class ShelfServiceTests
         var fakeBookRepository = new FakeBookRepository();
         var fakeShelfRepository = new FakeShelfRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
+        int accountId = 1;
         string shelfName = "Favorieten";
         string secondShelfName = "favorieten";
 
         // Act
-        await shelfService.CreateShelfAsync(readerId, shelfName);
-        bool result = await shelfService.CreateShelfAsync(readerId, secondShelfName);
+        await shelfService.CreateShelfAsync(accountId, shelfName);
+        bool result = await shelfService.CreateShelfAsync(accountId, secondShelfName);
 
         // Assert
         Assert.False(result);
@@ -83,19 +83,19 @@ public class ShelfServiceTests
     }
 
     [Fact]
-    public async Task CreateShelfAsync_SameNameOtherReader_ReturnsTrue()
+    public async Task CreateShelfAsync_SameNameOtherAccount_ReturnsTrue()
     {
         // Arrange
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId1 = 1;
-        int readerId2 = 2;
+        int accountId1 = 1;
+        int accountId2 = 2;
         string shelfName = "Favorieten";
 
         // Act
-        bool result1 = await shelfService.CreateShelfAsync(readerId1, shelfName);
-        bool result2 = await shelfService.CreateShelfAsync(readerId2, shelfName);
+        bool result1 = await shelfService.CreateShelfAsync(accountId1, shelfName);
+        bool result2 = await shelfService.CreateShelfAsync(accountId2, shelfName);
 
         // Assert
         Assert.True(result1);
@@ -110,13 +110,13 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
-        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, ReaderId = readerId, Name = "Favorieten" });
+        int accountId = 1;
+        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, AccountId = accountId, Name = "Favorieten" });
         await fakeBookRepository.AddAsync(new Book
-            { Id = 1, ReaderId = readerId, Title = "Testboek", Author = "Test Auteur" });
+            { Id = 1, AccountId = accountId, Title = "Testboek", Author = "Test Auteur" });
 
         // Act
-        bool result = await shelfService.AddBookToShelfAsync(readerId, 1, 1);
+        bool result = await shelfService.AddBookToShelfAsync(accountId, 1, 1);
 
         // Assert
         Assert.True(result);
@@ -132,14 +132,14 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
-        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, ReaderId = readerId, Name = "Favorieten" });
+        int accountId = 1;
+        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, AccountId = accountId, Name = "Favorieten" });
         await fakeBookRepository.AddAsync(new Book
-            { Id = 1, ReaderId = readerId, Title = "Testboek", Author = "Test Auteur" });
-        await shelfService.AddBookToShelfAsync(readerId, 1, 1);
+            { Id = 1, AccountId = accountId, Title = "Testboek", Author = "Test Auteur" });
+        await shelfService.AddBookToShelfAsync(accountId, 1, 1);
 
         // Act
-        bool result = await shelfService.AddBookToShelfAsync(readerId, 1, 1);
+        bool result = await shelfService.AddBookToShelfAsync(accountId, 1, 1);
 
         // Assert
         Assert.False(result);
@@ -153,31 +153,31 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
-        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, ReaderId = readerId, Name = "Favorieten" });
+        int accountId = 1;
+        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, AccountId = accountId, Name = "Favorieten" });
 
         // Act
-        bool result = await shelfService.AddBookToShelfAsync(readerId, 1, 1);
+        bool result = await shelfService.AddBookToShelfAsync(accountId, 1, 1);
 
         // Assert
         Assert.False(result);
     }
 
     [Fact]
-    public async Task AddBookToShelfAsync_BookOfOtherReader_ReturnsFalse()
+    public async Task AddBookToShelfAsync_BookOfOtherAccount_ReturnsFalse()
     {
         // Arrange
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId1 = 1;
-        int readerId2 = 2;
-        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, ReaderId = readerId1, Name = "Favorieten" });
+        int accountId1 = 1;
+        int accountId2 = 2;
+        fakeShelfRepository.Shelves.Add(new Shelf { Id = 1, AccountId = accountId1, Name = "Favorieten" });
         await fakeBookRepository.AddAsync(new Book
-            { Id = 1, ReaderId = readerId2, Title = "Testboek", Author = "Test Auteur" });
+            { Id = 1, AccountId = accountId2, Title = "Testboek", Author = "Test Auteur" });
 
         // Act
-        bool result = await shelfService.AddBookToShelfAsync(readerId1, 1, 1);
+        bool result = await shelfService.AddBookToShelfAsync(accountId1, 1, 1);
 
         // Assert
         Assert.False(result);
@@ -191,15 +191,15 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
-        var shelf = new Shelf { Id = 1, ReaderId = readerId, Name = "Favorieten" };
-        var book = new Book { Id = 1, ReaderId = readerId, Title = "Testboek", Author = "Test Auteur" };
+        int accountId = 1;
+        var shelf = new Shelf { Id = 1, AccountId = accountId, Name = "Favorieten" };
+        var book = new Book { Id = 1, AccountId = accountId, Title = "Testboek", Author = "Test Auteur" };
         shelf.Books.Add(book);
         fakeShelfRepository.Shelves.Add(shelf);
         await fakeBookRepository.AddAsync(book);
 
         // Act
-        bool result = await shelfService.RemoveBookFromShelfAsync(readerId, 1, 1);
+        bool result = await shelfService.RemoveBookFromShelfAsync(accountId, 1, 1);
 
         // Assert
         Assert.True(result);
@@ -214,12 +214,12 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
-        var shelf = new Shelf { Id = 1, ReaderId = readerId, Name = "Favorieten" };
+        int accountId = 1;
+        var shelf = new Shelf { Id = 1, AccountId = accountId, Name = "Favorieten" };
         fakeShelfRepository.Shelves.Add(shelf);
 
         // Act
-        bool result = await shelfService.RemoveBookFromShelfAsync(readerId, 1, 1);
+        bool result = await shelfService.RemoveBookFromShelfAsync(accountId, 1, 1);
 
         // Assert
         Assert.False(result);
@@ -232,10 +232,10 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
+        int accountId = 1;
 
         // Act
-        bool result = await shelfService.RemoveBookFromShelfAsync(readerId, 1, 1);
+        bool result = await shelfService.RemoveBookFromShelfAsync(accountId, 1, 1);
 
         // Assert
         Assert.False(result);
@@ -248,12 +248,12 @@ public class ShelfServiceTests
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId = 1;
-        var shelf = new Shelf { Id = 1, ReaderId = readerId, Name = "Favorieten" };
+        int accountId = 1;
+        var shelf = new Shelf { Id = 1, AccountId = accountId, Name = "Favorieten" };
         fakeShelfRepository.Shelves.Add(shelf);
 
         // Act
-        bool result = await shelfService.DeleteShelfAsync(readerId, 1);
+        bool result = await shelfService.DeleteShelfAsync(accountId, 1);
 
         // Assert
         Assert.True(result);
@@ -261,19 +261,19 @@ public class ShelfServiceTests
     }
     
     [Fact]
-    public async Task DeleteShelfAsync_ShelfOfOtherReader_ReturnsFalse()
+    public async Task DeleteShelfAsync_ShelfOfOtherAccount_ReturnsFalse()
     {
         // Arrange
         var fakeShelfRepository = new FakeShelfRepository();
         var fakeBookRepository = new FakeBookRepository();
         var shelfService = new ShelfService(fakeShelfRepository, fakeBookRepository);
-        int readerId1 = 1;
-        int readerId2 = 2;
-        var shelf = new Shelf { Id = 1, ReaderId = readerId2, Name = "Favorieten" };
+        int accountId1 = 1;
+        int accountId2 = 2;
+        var shelf = new Shelf { Id = 1, AccountId = accountId2, Name = "Favorieten" };
         fakeShelfRepository.Shelves.Add(shelf);
 
         // Act
-        bool result = await shelfService.DeleteShelfAsync(readerId1, 1);
+        bool result = await shelfService.DeleteShelfAsync(accountId1, 1);
 
         // Assert
         Assert.False(result);

@@ -32,40 +32,7 @@ namespace ShelfTrack.Persistence.Migrations
                     b.ToTable("BookShelf");
                 });
 
-            modelBuilder.Entity("ShelfTrack.Domain.Book", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Author")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CoverImageUrl")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("PageCount")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("ReaderId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ReaderId");
-
-                    b.ToTable("Books");
-                });
-
-            modelBuilder.Entity("ShelfTrack.Domain.Reader", b =>
+            modelBuilder.Entity("ShelfTrack.Domain.Account", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -84,7 +51,40 @@ namespace ShelfTrack.Persistence.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Readers");
+                    b.ToTable("Accounts");
+                });
+
+            modelBuilder.Entity("ShelfTrack.Domain.Book", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CoverImageUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.ToTable("Books");
                 });
 
             modelBuilder.Entity("ShelfTrack.Domain.ReadingProgress", b =>
@@ -118,16 +118,16 @@ namespace ShelfTrack.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("AccountId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("ReaderId")
-                        .HasColumnType("INTEGER");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("ReaderId", "Name")
+                    b.HasIndex("AccountId", "Name")
                         .IsUnique();
 
                     b.ToTable("Shelves");
@@ -150,13 +150,13 @@ namespace ShelfTrack.Persistence.Migrations
 
             modelBuilder.Entity("ShelfTrack.Domain.Book", b =>
                 {
-                    b.HasOne("ShelfTrack.Domain.Reader", "Reader")
+                    b.HasOne("ShelfTrack.Domain.Account", "Account")
                         .WithMany("Books")
-                        .HasForeignKey("ReaderId")
+                        .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Reader");
+                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("ShelfTrack.Domain.ReadingProgress", b =>
@@ -172,25 +172,25 @@ namespace ShelfTrack.Persistence.Migrations
 
             modelBuilder.Entity("ShelfTrack.Domain.Shelf", b =>
                 {
-                    b.HasOne("ShelfTrack.Domain.Reader", "Reader")
+                    b.HasOne("ShelfTrack.Domain.Account", "Account")
                         .WithMany("Shelves")
-                        .HasForeignKey("ReaderId")
+                        .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Reader");
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("ShelfTrack.Domain.Account", b =>
+                {
+                    b.Navigation("Books");
+
+                    b.Navigation("Shelves");
                 });
 
             modelBuilder.Entity("ShelfTrack.Domain.Book", b =>
                 {
                     b.Navigation("ReadingProgress");
-                });
-
-            modelBuilder.Entity("ShelfTrack.Domain.Reader", b =>
-                {
-                    b.Navigation("Books");
-
-                    b.Navigation("Shelves");
                 });
 #pragma warning restore 612, 618
         }
